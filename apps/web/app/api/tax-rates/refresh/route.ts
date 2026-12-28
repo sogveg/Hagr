@@ -11,6 +11,7 @@
 
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { createClient as lagBrukerklient } from '@/lib/supabase/server'
 
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -317,8 +318,12 @@ export async function POST(req: Request) {
   // Krever CRON_SECRET. Manglet den i miljøet, slapp alle gjennom før (undefined === undefined).
   const forventet = process.env.CRON_SECRET
   const secret = req.headers.get('x-cron-secret') ?? req.headers.get('authorization')?.replace('Bearer ', '')
-  if (!forventet || !secret || secret !== forventet) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const gyldigNokkel = !!forventet && !!secret && secret === forventet
+  if (!gyldigNokkel) {
+    // Innloggede brukere kan oppdatere satsene fra lønn/utbytte-siden uten nøkkel.
+    const bruker = await lagBrukerklient()
+    const { data: { user } } = await bruker.auth.getUser()
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
   const supabase = createClient(

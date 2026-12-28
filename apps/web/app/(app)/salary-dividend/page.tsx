@@ -360,10 +360,7 @@ export default function SalaryDividendPage() {
     setRefreshing(true)
     setRefreshResult(null)
     try {
-      const res = await fetch('/api/tax-rates/refresh', {
-        method: 'POST',
-        headers: { 'x-cron-secret': process.env.NEXT_PUBLIC_CRON_SECRET ?? '' },
-      })
+      const res = await fetch('/api/tax-rates/refresh', { method: 'POST' })
       const data = await res.json()
       setRefreshResult({ fetched: data.fetched ?? 0, errors: data.errors ?? [] })
       // Reload rates
