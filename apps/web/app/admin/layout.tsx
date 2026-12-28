@@ -9,7 +9,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!user) redirect('/login')
 
   const adminEmail = process.env.ADMIN_EMAIL
-  if (adminEmail && user.email !== adminEmail) {
+  // Stengt for alle hvis ADMIN_EMAIL mangler (før slapp alle innloggede inn)
+  if (!adminEmail || user.email?.toLowerCase() !== adminEmail.toLowerCase()) {
     redirect('/dashboard')
   }
 

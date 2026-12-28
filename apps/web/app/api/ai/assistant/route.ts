@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
 
 const client = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
@@ -53,6 +54,11 @@ interface Message {
 
 export async function POST(req: Request) {
   try {
+    // Bare innloggede brukere: ellers kan hvem som helst bruke AI-nøkkelen
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
     const { messages }: { messages: Message[] } = await req.json()
 
     if (!messages || messages.length === 0) {

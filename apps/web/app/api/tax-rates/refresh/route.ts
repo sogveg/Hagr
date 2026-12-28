@@ -314,9 +314,10 @@ async function upsertRates(rates: FetchedRate[], supabase: any) {
 
 // ─── POST handler ─────────────────────────────────────────────────────────────
 export async function POST(req: Request) {
-  // Simple auth: require service role header or CRON_SECRET
+  // Krever CRON_SECRET. Manglet den i miljøet, slapp alle gjennom før (undefined === undefined).
+  const forventet = process.env.CRON_SECRET
   const secret = req.headers.get('x-cron-secret') ?? req.headers.get('authorization')?.replace('Bearer ', '')
-  if (secret !== process.env.CRON_SECRET && secret !== process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (!forventet || !secret || secret !== forventet) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

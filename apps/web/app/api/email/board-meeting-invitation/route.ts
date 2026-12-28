@@ -102,6 +102,11 @@ export async function POST(req: Request) {
     if (!meeting_id || !recipient_emails?.length) {
       return NextResponse.json({ error: 'meeting_id and recipient_emails required' }, { status: 400 })
     }
+    // Hindrer at ruten brukes til å sende e-post i store mengder til vilkårlige adresser
+    const gyldig = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/
+    if (!Array.isArray(recipient_emails) || recipient_emails.length > 30 || !recipient_emails.every((e: unknown) => typeof e === 'string' && gyldig.test(e))) {
+      return NextResponse.json({ error: 'Ugyldige mottakere (maks 30 gyldige e-postadresser)' }, { status: 400 })
+    }
 
     // Fetch meeting
     const { data: meeting, error: meetingError } = await supabase
